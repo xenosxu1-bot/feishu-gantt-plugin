@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>项目管理甘特图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 16px;
+        }
+
+        .project-info {
+            padding: 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .project-title {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .info-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+
+        .info-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 18px;
+            color: #333;
+            font-weight: 600;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            transition: width 0.3s ease;
+        }
+
+        .gantt-container {
+            padding: 30px;
+        }
+
+        .gantt-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .gantt-title {
+            font-size: 20px;
+            color: #333;
+        }
+
+        .timeline-header {
+            display: flex;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow-x: auto;
+        }
+
+        .timeline-month {
+            flex-shrink: 0;
+            text-align: center;
+            font-size: 14px;
+            color: #666;
+            font-weight: 600;
+        }
+
+        .gantt-chart {
+            position: relative;
+            overflow-x: auto;
+        }
+
+        .gantt-row {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .phase-name {
+            width: 200px;
+            flex-shrink: 0;
+            padding: 10px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .phase-timeline {
+            flex: 1;
+            height: 40px;
+            background: #f8f9fa;
+            border-radius: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .phase-bar {
+            position: absolute;
+            height: 100%;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .phase-bar:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+
+        .milestones-section {
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .milestones-title {
+            font-size: 20px;
+            color: #333;
+            margin-bottom: 20px;
+        }
+
+        .milestones-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .milestone-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-left: 4px solid #667eea;
+            transition: transform 0.2s ease;
+        }
+
+        .milestone-card:hover {
+            transform: translateY(-4px);
+        }
+
+        .milestone-card.critical {
+            border-left-color: #ff4757;
+        }
+
+        .milestone-card.important {
+            border-left-color: #ffa502;
+        }
+
+        .milestone-card.normal {
+            border-left-color: #2ed573;
+        }
+
+        .milestone-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .milestone-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .milestone-type {
+            font-size: 12px;
+            padding: 4px 12px;
+            border-radius: 12px;
+            color: white;
+        }
+
+        .milestone-type.critical {
+            background: #ff4757;
+        }
+
+        .milestone-type.important {
+            background: #ffa502;
+        }
+
+        .milestone-type.normal {
+            background: #2ed573;
+        }
+
+        .milestone-date {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .milestone-description {
+            font-size: 14px;
+            color: #999;
+        }
+
+        .actions {
+            padding: 30px;
+            text-align: center;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 0 10px;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+            border: 1px solid #e9ecef;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #666;
+        }
+
+        .error {
+            text-align: center;
+            padding: 60px;
+            color: #ff4757;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 24px;
+            }
+
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .phase-name {
+                width: 120px;
+                font-size: 14px;
+            }
+
+            .milestones-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 项目管理甘特图</h1>
+            <p>可视化项目进度，追踪关键节点</p>
+        </div>
+
+        <div id="content">
+            <div class="loading">加载中...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+        let currentProject = null;
+
+        async function loadProject(projectId) {
+            try {
+                const response = await fetch(`${API_BASE}/projects/${projectId || 'first'}`);
+                const result = await response.json();
+                
+                if (result.code === 0 && result.data) {
+                    currentProject = result.data;
+                    renderProject();
+                } else {
+                    showError('项目不存在');
+                }
+            } catch (error) {
+                showError('加载失败: ' + error.message);
+            }
+        }
+
+        async function loadFirstProject() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                const result = await response.json();
+                
+                if (result.code === 0 && result.data && result.data.length > 0) {
+                    currentProject = result.data[0];
+                    renderProject();
+                } else {
+                    showEmpty();
+                }
+            } catch (error) {
+                showError('加载失败: ' + error.message);
+            }
+        }
+
+        function renderProject() {
+            if (!currentProject) return;
+
+            const progress = currentProject.progress || 0;
+            const content = document.getElementById('content');
+            
+            content.innerHTML = `
+                <div class="project-info">
+                    <h2 class="project-title">${currentProject.name}</h2>
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <div class="info-label">开始时间</div>
+                            <div class="info-value">${currentProject.startDate}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">结束时间</div>
+                            <div class="info-value">${currentProject.endDate}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">项目状态</div>
+                            <div class="info-value">${getStatusText(currentProject.status)}</div>
+                        </div>
+                        <div class="info-item">
+                            <div class="info-label">总体进度</div>
+                            <div class="info-value">${progress}%</div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${progress}%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="gantt-container">
+                    <div class="gantt-header">
+                        <h3 class="gantt-title">📅 项目时间线</h3>
+                    </div>
+                    <div class="gantt-chart" id="gantt-chart">
+                        ${renderGanttChart()}
+                    </div>
+                </div>
+
+                <div class="milestones-section">
+                    <h3 class="milestones-title">🎯 关键节点</h3>
+                    <div class="milestones-grid">
+                        ${renderMilestones()}
+                    </div>
+                </div>
+
+                <div class="actions">
+                    <button class="btn btn-primary" onclick="addPhase()">添加阶段</button>
+                    <button class="btn btn-secondary" onclick="addMilestone()">添加节点</button>
+                    <button class="btn btn-secondary" onclick="refreshProject()">刷新数据</button>
+                </div>
+            `;
+        }
+
+        function renderGanttChart() {
+            if (!currentProject.phases || currentProject.phases.length === 0) {
+                return '<div style="text-align: center; padding: 40px; color: #999;">暂无阶段数据</div>';
+            }
+
+            const startDate = new Date(currentProject.startDate);
+            const endDate = new Date(currentProject.endDate);
+            const totalDays = Math.ceil((endDate - startDate) / (1000 * 60 * 60 * 24));
+
+            return currentProject.phases.map(phase => {
+                const phaseStart = new Date(phase.startDate);
+                const phaseEnd = new Date(phase.endDate);
+                const startOffset = Math.ceil((phaseStart - startDate) / (1000 * 60 * 60 * 24));
+                const duration = Math.ceil((phaseEnd - phaseStart) / (1000 * 60 * 60 * 24));
+                const leftPercent = (startOffset / totalDays) * 100;
+                const widthPercent = (duration / totalDays) * 100;
+
+                return `
+                    <div class="gantt-row">
+                        <div class="phase-name">${phase.name}</div>
+                        <div class="phase-timeline">
+                            <div class="phase-bar" 
+                                 style="left: ${leftPercent}%; width: ${widthPercent}%; background: ${phase.color || '#667eea'};"
+                                 title="${phase.name}: ${phase.startDate} ~ ${phase.endDate} (${phase.progress}%)">
+                                ${phase.progress}%
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderMilestones() {
+            if (!currentProject.milestones || currentProject.milestones.length === 0) {
+                return '<div style="text-align: center; padding: 40px; color: #999; grid-column: 1/-1;">暂无关键节点</div>';
+            }
+
+            return currentProject.milestones.map(milestone => `
+                <div class="milestone-card ${milestone.type}">
+                    <div class="milestone-header">
+                        <div class="milestone-name">${milestone.name}</div>
+                        <div class="milestone-type ${milestone.type}">${getMilestoneTypeText(milestone.type)}</div>
+                    </div>
+                    <div class="milestone-date">📅 ${milestone.date}</div>
+                    <div class="milestone-description">${milestone.description || '暂无描述'}</div>
+                </div>
+            `).join('');
+        }
+
+        function getStatusText(status) {
+            const statusMap = {
+                'planning': '📋 规划中',
+                'pending': '⏳ 待开始',
+                'in_progress': '🚀 进行中',
+                'completed': '✅ 已完成',
+                'delayed': '⚠️ 已延期',
+                'cancelled': '❌ 已取消'
+            };
+            return statusMap[status] || status;
+        }
+
+        function getMilestoneTypeText(type) {
+            const typeMap = {
+                'critical': '关键',
+                'important': '重要',
+                'normal': '普通'
+            };
+            return typeMap[type] || type;
+        }
+
+        function showError(message) {
+            document.getElementById('content').innerHTML = `
+                <div class="error">
+                    <p>❌ ${message}</p>
+                </div>
+            `;
+        }
+
+        function showEmpty() {
+            document.getElementById('content').innerHTML = `
+                <div class="loading">
+                    <p>📭 暂无项目</p>
+                    <p style="margin-top: 20px; color: #999;">请先创建项目</p>
+                </div>
+            `;
+        }
+
+        function addPhase() {
+            alert('添加阶段功能：请通过飞书机器人使用命令 /add_phase');
+        }
+
+        function addMilestone() {
+            alert('添加节点功能：请通过飞书机器人使用命令 /add_milestone');
+        }
+
+        function refreshProject() {
+            if (currentProject) {
+                loadProject(currentProject.id);
+            } else {
+                loadFirstProject();
+            }
+        }
+
+        loadFirstProject();
+    </script>
+</body>
+</html>

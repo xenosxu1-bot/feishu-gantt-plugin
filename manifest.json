@@ -1,0 +1,70 @@
+{
+  "app_id": "cli_xxxxxxxxxxxx",
+  "app_name": "项目管理甘特图",
+  "app_description": "用于项目管理的甘特图工具，支持关键节点、时间线和阶段管理",
+  "app_version": "1.0.0",
+  "app_icon": "https://your-domain.com/icon.png",
+  "app_scope": {
+    "contact": {
+      "user_id": true,
+      "user_name": true,
+      "department_id": true
+    },
+    "message": {
+      "im": {
+        "read": true,
+        "write": true
+      }
+    }
+  },
+  "permissions": [
+    "im:message",
+    "im:message:send_as_bot",
+    "im:chat",
+    "im:chat:readonly"
+  ],
+  "event_permissions": [
+    "im.message.receive_v1"
+  ],
+  "bot": {
+    "app_name": "甘特图助手",
+    "app_description": "帮助您管理项目甘特图，追踪关键节点和时间线",
+    "app_icon": "https://your-domain.com/icon.png",
+    "commands": [
+      {
+        "name": "创建项目",
+        "description": "创建一个新的项目",
+        "usage": "/create_project 项目名称"
+      },
+      {
+        "name": "查看甘特图",
+        "description": "查看项目甘特图",
+        "usage": "/gantt 项目ID"
+      },
+      {
+        "name": "添加节点",
+        "description": "添加项目节点",
+        "usage": "/add_node 项目ID 节点名称 开始时间 结束时间"
+      },
+      {
+        "name": "项目列表",
+        "description": "查看所有项目",
+        "usage": "/list"
+      }
+    ]
+  },
+  "webhooks": {
+    "url": "https://your-domain.com/webhook",
+    "events": [
+      "im.message.receive_v1"
+    ]
+  },
+  "h5": {
+    "pc": {
+      "url": "https://your-domain.com/h5"
+    },
+    "mobile": {
+      "url": "https://your-domain.com/h5"
+    }
+  }
+}
