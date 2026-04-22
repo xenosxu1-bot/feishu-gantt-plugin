@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>项目管理 - 移动端</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding-bottom: 70px;
+        }
+
+        /* 顶部导航 */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .header h1 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .header .subtitle {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-top: 2px;
+        }
+
+        /* 统计卡片 */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+            padding: 15px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .stat-card .label {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+        }
+
+        .stat-card .value {
+            font-size: 24px;
+            font-weight: 700;
+            color: #333;
+        }
+
+        .stat-card .trend {
+            font-size: 11px;
+            margin-top: 5px;
+        }
+
+        .stat-card .trend.up {
+            color: #52c41a;
+        }
+
+        .stat-card .trend.down {
+            color: #ff4d4f;
+        }
+
+        /* 内容区块 */
+        .section {
+            background: white;
+            margin: 10px 15px;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .section-header {
+            padding: 15px;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .section-action {
+            font-size: 13px;
+            color: #667eea;
+        }
+
+        /* 任务列表 */
+        .task-list {
+            padding: 0 15px;
+        }
+
+        .task-item {
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        .task-checkbox {
+            width: 22px;
+            height: 22px;
+            border: 2px solid #d9d9d9;
+            border-radius: 50%;
+            flex-shrink: 0;
+            margin-top: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .task-checkbox.completed {
+            background: #52c41a;
+            border-color: #52c41a;
+        }
+
+        .task-checkbox.completed::after {
+            content: '✓';
+            color: white;
+            font-size: 12px;
+        }
+
+        .task-content {
+            flex: 1;
+        }
+
+        .task-title {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .task-title.completed {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .task-meta {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 12px;
+            color: #999;
+        }
+
+        .task-priority {
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .task-priority.high {
+            background: #fff1f0;
+            color: #ff4d4f;
+        }
+
+        .task-priority.medium {
+            background: #fff7e6;
+            color: #fa8c16;
+        }
+
+        .task-priority.low {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .task-due {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .task-due.overdue {
+            color: #ff4d4f;
+        }
+
+        /* 项目卡片 */
+        .project-list {
+            padding: 15px;
+        }
+
+        .project-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        }
+
+        .project-card:last-child {
+            margin-bottom: 0;
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 12px;
+        }
+
+        .project-name {
+            font-size: 16px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .project-status {
+            padding: 4px 10px;
+            border-radius: 10px;
+            font-size: 11px;
+        }
+
+        .project-status.active {
+            background: #e6f7ff;
+            color: #1890ff;
+        }
+
+        .project-status.completed {
+            background: #f6ffed;
+            color: #52c41a;
+        }
+
+        .project-status.delayed {
+            background: #fff1f0;
+            color: #ff4d4f;
+        }
+
+        .project-progress {
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 6px;
+            background: #f0f0f0;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            border-radius: 3px;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            font-size: 12px;
+            color: #666;
+            margin-top: 6px;
+        }
+
+        .project-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #999;
+        }
+
+        /* 成员头像组 */
+        .member-avatars {
+            display: flex;
+            align-items: center;
+        }
+
+        .member-avatar {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            margin-left: -8px;
+            border: 2px solid white;
+        }
+
+        .member-avatar:first-child {
+            margin-left: 0;
+        }
+
+        .member-more {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            background: #f0f0f0;
+            color: #999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 11px;
+            margin-left: -8px;
+            border: 2px solid white;
+        }
+
+        /* 底部导航 */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            display: flex;
+            justify-content: space-around;
+            padding: 8px 0;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+            z-index: 100;
+        }
+
+        .nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            padding: 5px 20px;
+            color: #999;
+            text-decoration: none;
+            font-size: 11px;
+        }
+
+        .nav-item.active {
+            color: #667eea;
+        }
+
+        .nav-icon {
+            font-size: 22px;
+        }
+
+        /* 快速操作按钮 */
+        .fab {
+            position: fixed;
+            bottom: 90px;
+            right: 20px;
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            z-index: 99;
+        }
+
+        /* 加载状态 */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+
+        .loading-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid #f0f0f0;
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 15px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* 空状态 */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #999;
+        }
+
+        .empty-icon {
+            font-size: 48px;
+            margin-bottom: 15px;
+            opacity: 0.5;
+        }
+
+        .empty-text {
+            font-size: 14px;
+        }
+
+        /* 通知红点 */
+        .badge {
+            position: absolute;
+            top: 5px;
+            right: 15px;
+            width: 8px;
+            height: 8px;
+            background: #ff4d4f;
+            border-radius: 50%;
+        }
+
+        /* 下拉刷新提示 */
+        .pull-refresh {
+            text-align: center;
+            padding: 15px;
+            color: #999;
+            font-size: 13px;
+        }
+
+        /* 搜索栏 */
+        .search-bar {
+            padding: 10px 15px;
+            background: white;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #e8e8e8;
+            border-radius: 20px;
+            font-size: 14px;
+            background: #f5f5f5;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <div class="header">
+        <h1>📊 项目管理</h1>
+        <div class="subtitle">飞书甘特图插件移动端</div>
+    </div>
+
+    <!-- 统计卡片 -->
+    <div class="stats-container">
+        <div class="stat-card">
+            <div class="label">进行中项目</div>
+            <div class="value" id="active-projects">0</div>
+            <div class="trend up">↑ 2 个新增</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">待办任务</div>
+            <div class="value" id="pending-tasks">0</div>
+            <div class="trend down">↓ 5 个已完成</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">本周截止</div>
+            <div class="value" id="due-this-week">0</div>
+            <div class="trend">3 个逾期</div>
+        </div>
+        <div class="stat-card">
+            <div class="label">整体进度</div>
+            <div class="value" id="overall-progress">0%</div>
+            <div class="trend up">↑ 5%</div>
+        </div>
+    </div>
+
+    <!-- 即将到期任务 -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">⏰ 即将到期</span>
+            <span class="section-action" onclick="viewAllTasks()">查看全部</span>
+        </div>
+        <div class="task-list" id="upcoming-tasks">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div>加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 我的项目 -->
+    <div class="section">
+        <div class="section-header">
+            <span class="section-title">📁 我的项目</span>
+            <span class="section-action" onclick="viewAllProjects()">查看全部</span>
+        </div>
+        <div class="project-list" id="project-list">
+            <div class="loading">
+                <div class="loading-spinner"></div>
+                <div>加载中...</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 快速操作按钮 -->
+    <button class="fab" onclick="quickAdd()">+</button>
+
+    <!-- 底部导航 -->
+    <nav class="bottom-nav">
+        <a href="#" class="nav-item active" onclick="switchTab('home')">
+            <span class="nav-icon">🏠</span>
+            <span>首页</span>
+        </a>
+        <a href="#" class="nav-item" onclick="switchTab('tasks')">
+            <span class="nav-icon">✓</span>
+            <span>任务</span>
+            <span class="badge" id="task-badge" style="display: none;"></span>
+        </a>
+        <a href="#" class="nav-item" onclick="switchTab('projects')">
+            <span class="nav-icon">📁</span>
+            <span>项目</span>
+        </a>
+        <a href="#" class="nav-item" onclick="switchTab('profile')">
+            <span class="nav-icon">👤</span>
+            <span>我的</span>
+        </a>
+    </nav>
+
+    <script>
+        const API_BASE = window.location.origin + '/api';
+
+        // 页面加载时获取数据
+        document.addEventListener('DOMContentLoaded', function() {
+            loadDashboardData();
+            loadUpcomingTasks();
+            loadProjects();
+        });
+
+        // 加载仪表盘数据
+        async function loadDashboardData() {
+            try {
+                const response = await fetch(`${API_BASE}/dashboard`);
+                const result = await response.json();
+                
+                if (result.code === 0 && result.data) {
+                    const { stats } = result.data;
+                    document.getElementById('active-projects').textContent = stats.activeProjects;
+                    document.getElementById('overall-progress').textContent = stats.avgProgress + '%';
+                }
+            } catch (error) {
+                console.error('加载仪表盘数据失败:', error);
+            }
+        }
+
+        // 加载即将到期任务
+        async function loadUpcomingTasks() {
+            try {
+                // 获取第一个项目的任务作为示例
+                const projectsResponse = await fetch(`${API_BASE}/projects`);
+                const projectsResult = await projectsResponse.json();
+                
+                if (projectsResult.code === 0 && projectsResult.data.length > 0) {
+                    const projectId = projectsResult.data[0].id;
+                    const tasksResponse = await fetch(`${API_BASE}/projects/${projectId}/tasks`);
+                    const tasksResult = await tasksResponse.json();
+                    
+                    if (tasksResult.code === 0) {
+                        renderUpcomingTasks(tasksResult.data.slice(0, 5));
+                        document.getElementById('pending-tasks').textContent = 
+                            tasksResult.data.filter(t => t.status !== 'completed').length;
+                    }
+                }
+            } catch (error) {
+                console.error('加载任务失败:', error);
+                document.getElementById('upcoming-tasks').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <div class="empty-text">加载失败，请重试</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染即将到期任务
+        function renderUpcomingTasks(tasks) {
+            const container = document.getElementById('upcoming-tasks');
+            
+            if (tasks.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">🎉</div>
+                        <div class="empty-text">暂无即将到期的任务</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = tasks.map(task => `
+                <div class="task-item" onclick="viewTask('${task.id}')">
+                    <div class="task-checkbox ${task.status === 'completed' ? 'completed' : ''}" 
+                         onclick="event.stopPropagation(); toggleTask('${task.id}')"></div>
+                    <div class="task-content">
+                        <div class="task-title ${task.status === 'completed' ? 'completed' : ''}">${task.name}</div>
+                        <div class="task-meta">
+                            <span class="task-priority ${task.priority}">${getPriorityText(task.priority)}</span>
+                            <span class="task-due ${isOverdue(task) ? 'overdue' : ''}">
+                                📅 ${formatDate(task.dueDate || task.endDate)}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 加载项目列表
+        async function loadProjects() {
+            try {
+                const response = await fetch(`${API_BASE}/projects`);
+                const result = await response.json();
+                
+                if (result.code === 0) {
+                    renderProjects(result.data.slice(0, 3));
+                }
+            } catch (error) {
+                console.error('加载项目失败:', error);
+                document.getElementById('project-list').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">⚠️</div>
+                        <div class="empty-text">加载失败，请重试</div>
+                    </div>
+                `;
+            }
+        }
+
+        // 渲染项目列表
+        function renderProjects(projects) {
+            const container = document.getElementById('project-list');
+            
+            if (projects.length === 0) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon">📁</div>
+                        <div class="empty-text">暂无项目</div>
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = projects.map(project => `
+                <div class="project-card" onclick="viewProject('${project.id}')">
+                    <div class="project-header">
+                        <div class="project-name">${project.name}</div>
+                        <span class="project-status ${project.status}">${getStatusText(project.status)}</span>
+                    </div>
+                    <div class="project-progress">
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: ${project.progress}%"></div>
+                        </div>
+                        <div class="progress-text">进度 ${project.progress}% · 剩余 ${getRemainingDays(project.endDate)} 天</div>
+                    </div>
+                    <div class="project-meta">
+                        <div class="member-avatars">
+                            <div class="member-avatar">张</div>
+                            <div class="member-avatar">李</div>
+                            <div class="member-more">+3</div>
+                        </div>
+                        <span>${project.phases?.length || 0} 个阶段</span>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 辅助函数
+        function getPriorityText(priority) {
+            const map = { high: '高', medium: '中', low: '低' };
+            return map[priority] || priority;
+        }
+
+        function getStatusText(status) {
+            const map = { 
+                in_progress: '进行中', 
+                completed: '已完成', 
+                delayed: '已延期',
+                pending: '待开始'
+            };
+            return map[status] || status;
+        }
+
+        function isOverdue(task) {
+            if (task.status === 'completed') return false;
+            const due = new Date(task.dueDate || task.endDate);
+            return due < new Date();
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '无截止日期';
+            const date = new Date(dateStr);
+            const today = new Date();
+            const diff = Math.ceil((date - today) / (1000 * 60 * 60 * 24));
+            
+            if (diff === 0) return '今天';
+            if (diff === 1) return '明天';
+            if (diff < 0) return `逾期 ${Math.abs(diff)} 天`;
+            return `${diff} 天后`;
+        }
+
+        function getRemainingDays(endDate) {
+            const end = new Date(endDate);
+            const today = new Date();
+            return Math.ceil((end - today) / (1000 * 60 * 60 * 24));
+        }
+
+        // 交互函数
+        function toggleTask(taskId) {
+            // 切换任务完成状态
+            console.log('切换任务状态:', taskId);
+        }
+
+        function viewTask(taskId) {
+            console.log('查看任务:', taskId);
+            alert('任务详情功能开发中...');
+        }
+
+        function viewProject(projectId) {
+            console.log('查看项目:', projectId);
+            alert('项目详情功能开发中...');
+        }
+
+        function viewAllTasks() {
+            alert('全部任务功能开发中...');
+        }
+
+        function viewAllProjects() {
+            alert('全部项目功能开发中...');
+        }
+
+        function quickAdd() {
+            const options = ['创建任务', '创建项目', '添加成员'];
+            const choice = confirm('快速创建:\n1. 创建任务\n2. 创建项目\n3. 添加成员');
+            console.log('快速添加');
+        }
+
+        function switchTab(tab) {
+            document.querySelectorAll('.nav-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            event.target.closest('.nav-item').classList.add('active');
+            console.log('切换到:', tab);
+        }
+
+        // 下拉刷新
+        let touchStartY = 0;
+        let touchEndY = 0;
+
+        document.addEventListener('touchstart', function(e) {
+            touchStartY = e.touches[0].clientY;
+        });
+
+        document.addEventListener('touchend', function(e) {
+            touchEndY = e.changedTouches[0].clientY;
+            if (touchEndY - touchStartY > 100 && window.scrollY === 0) {
+                // 下拉刷新
+                location.reload();
+            }
+        });
+    </script>
+</body>
+</html>

@@ -11,4 +11,8 @@ frontendRouter.get('/h5', (req, res) => {
   res.sendFile(path.join(__dirname, '../../frontend/index.html'));
 });
 
+frontendRouter.get('/mobile', (req, res) => {
+  res.sendFile(path.join(__dirname, '../../frontend/mobile.html'));
+});
+
 module.exports = frontendRouter;
